@@ -35,6 +35,29 @@ function mediaHtml(meta) {
 /** Attach gateway fallback behaviour to rendered media. */
 export function wireMediaFallbacks(root) {
   root.querySelectorAll('[data-fallbacks]').forEach((el) => {
+    // Fully on-chain images arrive as huge data: URIs. Some browsers refuse
+    // to render very large data: URIs in an <img> attribute, so convert them
+    // to a Blob URL, which renders reliably at any size.
+    const src = el.getAttribute('src') || '';
+    if (src.startsWith('data:')) {
+      try {
+        const comma = src.indexOf(',');
+        const mime = src.slice(5, comma).replace(/;base64$/, '') || 'application/octet-stream';
+        const isBase64 = src.slice(5, comma).includes('base64');
+        const payload = src.slice(comma + 1);
+        let bytes;
+        if (isBase64) {
+          const binary = atob(payload);
+          bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        } else {
+          bytes = new TextEncoder().encode(decodeURIComponent(payload));
+        }
+        el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
+      } catch {
+        // Keep the original data: URI if conversion fails.
+      }
+    }
     el.addEventListener('error', () => {
       const rest = (el.dataset.fallbacks || '').split('|').filter(Boolean);
       if (rest.length) {
