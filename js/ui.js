@@ -53,6 +53,23 @@ export function wireMediaFallbacks(root) {
         } else {
           bytes = new TextEncoder().encode(decodeURIComponent(payload));
         }
+        if (mime.includes('svg')) {
+          // Inline the SVG directly: some on-chain SVGs have only a viewBox
+          // and no intrinsic size, so browsers refuse them as <img> sources.
+          const svgText = new TextDecoder().decode(bytes);
+          const holder = document.createElement('div');
+          holder.className = 'media media-svg';
+          holder.setAttribute('role', 'img');
+          holder.innerHTML = svgText;
+          const svg = holder.querySelector('svg');
+          if (svg) {
+            svg.setAttribute('width', '100%');
+            svg.setAttribute('height', '100%');
+            svg.style.display = 'block';
+          }
+          el.replaceWith(holder);
+          return;
+        }
         el.src = URL.createObjectURL(new Blob([bytes], { type: mime }));
       } catch {
         // Keep the original data: URI if conversion fails.
