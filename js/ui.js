@@ -18,11 +18,17 @@ function copyButton(value, label = 'Copy') {
 }
 
 function mediaHtml(meta) {
-  const candidates = meta?.animationCandidates?.length ? meta.animationCandidates : meta?.imageCandidates || [];
+  // Some fully on-chain NFTs carry an interactive HTML page in animation_url.
+  // That is not a video and cannot play in a <video> element, so prefer the
+  // still image whenever the animation is not an actual video file.
+  const animation = meta?.animationCandidates?.[0] || '';
+  const animationIsVideo = /\.(mp4|webm|mov)(\?|$)/i.test(animation)
+    || /^data:video\//i.test(animation);
+  const candidates = animationIsVideo ? meta.animationCandidates : meta?.imageCandidates || [];
   if (!candidates.length) {
     return '<div class="media media-empty" role="img" aria-label="No image in metadata">No image in metadata</div>';
   }
-  const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(candidates[0]) || Boolean(meta.animation);
+  const isVideo = animationIsVideo;
   const fallback = candidates.slice(1).join('|');
   if (isVideo) {
     return `<video class="media" controls muted loop playsinline poster="${esc(meta.imageCandidates[0] || '')}"
