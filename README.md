@@ -1,5 +1,9 @@
 # NFT Metadata Checker
 
+[![Tests](https://github.com/jeryputrajaya/Nft-metadata-checker/actions/workflows/test.yml/badge.svg)](https://github.com/jeryputrajaya/Nft-metadata-checker/actions/workflows/test.yml)
+
+**Live demo:** https://jeryputrajaya.github.io/Nft-metadata-checker/
+
 A universal NFT link resolver. Paste an NFT link from almost any marketplace and
 instantly see **which marketplace it came from, which network it lives on, the
 contract address and token ID** — then read the real on-chain data and full
